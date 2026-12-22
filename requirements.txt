@@ -1,0 +1,13 @@
+pandas
+requests
+ijson
+psycopg[binary]
+dbt-core
+dbt-postgres
+scikit-learn
+fastapi
+uvicorn
+streamlit
+altair
+pytest
+httpx

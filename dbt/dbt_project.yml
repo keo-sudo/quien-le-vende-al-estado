@@ -1,0 +1,15 @@
+name: quien_le_vende
+version: "1.0.0"
+config-version: 2
+profile: compras
+model-paths: ["models"]
+
+models:
+  quien_le_vende:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+      

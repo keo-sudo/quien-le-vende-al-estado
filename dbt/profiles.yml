@@ -1,0 +1,12 @@
+compras:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5433
+      user: compras
+      password: "{{ env_var('POSTGRES_PASSWORD', 'compras') }}"
+      dbname: compras
+      schema: analytics
+      threads: 2
