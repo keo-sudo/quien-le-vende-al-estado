@@ -10,6 +10,38 @@ services:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U compras"]
+      interval: 5s
+      retries: 10
+    mem_limit: 512m
+
+  api:
+    build: .
+    image: quien-le-vende-al-estado
+    container_name: compras_api
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000
+    environment:
+      DATABASE_URL: postgresql://compras:compras@db:5432/compras
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 256m
+
+  dashboard:
+    build: .
+    image: quien-le-vende-al-estado
+    container_name: compras_dashboard
+    command: streamlit run dashboard/app.py --server.address 0.0.0.0 --server.port 8501
+    environment:
+      DATABASE_URL: postgresql://compras:compras@db:5432/compras
+    ports:
+      - "8501:8501"
+    depends_on:
+      db:
+        condition: service_healthy
     mem_limit: 512m
 
 volumes:
