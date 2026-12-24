@@ -5,7 +5,7 @@
 
 Observatorio de las compras públicas del Perú: quién le vende al Estado, cuánto recibe y qué adjudicaciones conviene revisar. Usa los datos abiertos del SEACE desde enero de 2025.
 
-**[Ver el dashboard en vivo](https://quien-le-vende-al-estado.streamlit.app)**
+**[Ver el dashboard en vivo](https://compras-publicas-peru.streamlit.app)**
 
 ![Resumen del dashboard](docs/img/resumen.png)
 
