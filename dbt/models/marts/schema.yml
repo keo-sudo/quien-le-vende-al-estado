@@ -20,6 +20,8 @@ models:
         data_tests:
           - relationships:
               arguments: {to: "ref('dim_entidad')", field: entidad_id}
+      - name: monto_adjudicado
+        data_tests: [not_null]
       - name: categoria
         data_tests:
           - accepted_values:

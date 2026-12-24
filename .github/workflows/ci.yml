@@ -32,5 +32,6 @@ jobs:
       - name: dbt run y dbt test
         working-directory: dbt
         run: |
+          dbt seed
           dbt run
           dbt test

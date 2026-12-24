@@ -21,16 +21,16 @@ Cifras de adjudicaciones entre el 02/01/2025 y el 21/12/2026.
 
 | Indicador | Valor |
 |---|---|
-| Monto adjudicado | S/ 146,548 millones |
+| Monto adjudicado | S/ 150,033 millones |
 | Adjudicaciones | 123,832 |
 | Proveedores | 60,675 |
 | Entidades compradoras | 2,913 |
 
-1. **Las obras son pocas, pero se llevan más de la mitad del dinero.** Son el 13% de las adjudicaciones y el 55% del monto.
+1. **Las obras son pocas, pero se llevan más de la mitad del dinero.** Son el 13% de las adjudicaciones y el 54% del monto.
 2. **El gasto está concentrado.** Entre los proveedores con RUC propio, el 1% que más recibe (unos 300) suma el 45% del monto de ese grupo.
 3. **La mayor parte va a consorcios.** Los consorcios y otros proveedores sin RUC propio en los datos reúnen el 62% del monto.
 4. **El postor único depende del tipo de proceso.** Aparece en el 13% de las adjudicaciones: 81% en Contratación Directa, donde es lo esperable, y solo 0.4% en Licitación Pública.
-5. **El 3.2% de las adjudicaciones queda en riesgo alto y suma el 31% del monto.** Una de las reglas busca montos altos, así que parte de esa diferencia viene del propio método.
+5. **El 3.2% de las adjudicaciones queda en riesgo alto y suma el 32% del monto.** Una de las reglas busca montos altos, así que parte de esa diferencia viene del propio método.
 
 ## Arquitectura
 
@@ -48,7 +48,7 @@ flowchart LR
 | Carpeta | Qué contiene |
 |---|---|
 | `etl/` | Descarga mensual, carga a PostgreSQL y exportación a Parquet |
-| `dbt/` | Modelos staging y marts, con 11 pruebas de calidad de datos |
+| `dbt/` | Modelos staging y marts, con 12 pruebas de calidad de datos |
 | `ml/` | Isolation Forest que puntúa qué tan inusual es cada adjudicación |
 | `api/` | API en FastAPI |
 | `dashboard/` | Dashboard en Streamlit |
@@ -96,6 +96,7 @@ docker compose up -d db
 python etl/descargar.py
 python etl/cargar.py
 cd dbt
+dbt seed
 dbt run --exclude riesgo_adjudicaciones
 cd ..
 python ml/entrenar.py
@@ -121,8 +122,8 @@ docker compose up -d --build
 
 ## Limitaciones
 
-- **Monedas:** el 2% de las adjudicaciones está en dólares, euros u otra moneda y se suma sin convertir a soles, así que el monto total está algo subestimado.
-- **Consorcios:** cada consorcio tiene su propio código y los datos usados no lo vinculan con las empresas que lo integran. Por eso casi siempre parece un proveedor nuevo, y el 75% de los casos de riesgo alto son consorcios u otros sin RUC propio.
+- **Monedas:** el 2% de las adjudicaciones está en dólares, euros u otra moneda. Se convierten a soles con un solo tipo de cambio, el de la SBS al 22/12/2026 (el real brasileño se calculó aparte), y no con el de cada fecha. Los valores están en `dbt/seeds/tipo_cambio.csv`.
+- **Consorcios:** cada consorcio tiene su propio código y los datos usados no lo vinculan con las empresas que lo integran. Por eso casi siempre parece un proveedor nuevo, y el 74% de los casos de riesgo alto son consorcios u otros sin RUC propio.
 - **Proveedor nuevo:** significa nuevo desde enero de 2025. Pudo venderle al Estado antes.
 - **Sin casos confirmados:** no hay una lista de irregularidades comprobadas para medir la precisión del puntaje. Sirve para priorizar qué revisar.
 - **Montos adjudicados:** no equivalen a lo que finalmente se pagó.

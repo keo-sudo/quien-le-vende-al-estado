@@ -451,7 +451,7 @@ enlaces = f'<a href="{GITHUB}" target="_blank">{GH_ICO}GitHub</a>'
 if LINKEDIN:
     enlaces += f'<a href="{LINKEDIN}" target="_blank">{LI_ICO}LinkedIn</a>'
 PASOS = [("Datos OCDS", "OECE / SEACE"), ("ETL Python", "descarga incremental"), ("PostgreSQL", "Docker"),
-         ("dbt", "modelos y 11 tests"), ("Reglas + ML", "Isolation Forest"), ("FastAPI + Streamlit", "API y dashboard")]
+         ("dbt", "modelos y 12 tests"), ("Reglas + ML", "Isolation Forest"), ("FastAPI + Streamlit", "API y dashboard")]
 flujo = "".join(f'<span class="paso"><b>{i}</b>{a}<small>{b}</small></span>' for i, (a, b) in enumerate(PASOS, 1))
 st.markdown(f"""<div class="pie">
   <div><h4>Autor</h4><div class="autor">{AUTOR}</div>
