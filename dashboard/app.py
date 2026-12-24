@@ -1,9 +1,12 @@
 import os
+import re
 import html
+from pathlib import Path
 import pandas as pd
 import psycopg
 import streamlit as st
 import altair as alt
+import duckdb
 
 DSN = os.getenv("DATABASE_URL", "postgresql://compras:compras@localhost:5433/compras")
 M = "analytics_marts"
@@ -139,11 +142,46 @@ ICONOS = {
     "alerta": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>',
 }
 
+PUBLICADO = Path(__file__).resolve().parent.parent / "publicado"
+TABLAS = ["dim_proveedor", "dim_entidad", "fct_adjudicaciones", "riesgo_adjudicaciones"]
+
+
+@st.cache_resource
+def fuente():
+    """PostgreSQL si está disponible (local / Docker); si no, los Parquet publicados (web)."""
+    if os.getenv("FUENTE"):
+        return os.getenv("FUENTE")
+    try:
+        psycopg.connect(DSN, connect_timeout=3).close()
+        return "postgres"
+    except Exception:
+        return "parquet"
+
+
+@st.cache_resource
+def duck():
+    con = duckdb.connect()
+    con.execute(f"create schema {M}")
+    for t in TABLAS:
+        con.execute(f"create view {M}.{t} as select * from read_parquet('{(PUBLICADO / f'{t}.parquet').as_posix()}')")
+    return con
+
+
 @st.cache_data(ttl=3600)
 def q(sql, params=None):
-    with psycopg.connect(DSN) as conn:
-        cur = conn.execute(sql, params or {})
-        return pd.DataFrame(cur.fetchall(), columns=[c.name for c in cur.description])
+    if fuente() == "postgres":
+        with psycopg.connect(DSN) as conn:
+            cur = conn.execute(sql, params or {})
+            return pd.DataFrame(cur.fetchall(), columns=[c.name for c in cur.description])
+    cur = duck().cursor()
+    sql = re.sub(r"%\((\w+)\)s", r"$\1", sql)
+    return (cur.execute(sql, params) if params else cur.execute(sql)).df()
+
+
+def fecha_datos():
+    if fuente() == "postgres":
+        return q("select to_char(max(cargado_en), 'DD/MM/YYYY') as d from raw.releases").iloc[0].d
+    return pd.read_parquet(PUBLICADO / "meta.parquet").iloc[0].d
 
 def millones(x):
     return f"S/ {float(x or 0) / 1e6:,.1f} M"
@@ -194,7 +232,7 @@ st.sidebar.markdown("""<div class="lateral-pie">Las alertas son señales para re
 </div>""", unsafe_allow_html=True)
 
 filtro = "" if anio == "Todos los años" else f"and extract(year from f.fecha_adjudicacion) = {int(anio)}"
-fecha = q("select to_char(max(cargado_en), 'DD/MM/YYYY') as d from raw.releases").iloc[0].d
+fecha = fecha_datos()
 
 # ---------------- Resumen ----------------
 if vista == "Resumen":

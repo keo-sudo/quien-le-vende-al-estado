@@ -11,3 +11,5 @@ streamlit
 altair
 pytest
 httpx
+duckdb
+pyarrow
