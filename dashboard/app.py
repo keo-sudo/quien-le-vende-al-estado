@@ -301,7 +301,9 @@ if vista == "Resumen":
         with st.container(key="card_niveles"):
             tarjeta_titulo("Adjudicaciones por nivel de riesgo", "Reglas + machine learning")
             niv["orden"] = niv.nivel.map({"alto": 0, "medio": 1, "bajo": 2})
-            arco = (alt.Chart(niv).mark_arc(innerRadius=72, outerRadius=104, cornerRadius=4, padAngle=.02)
+            arco = (alt.Chart(niv).mark_arc(innerRadius=alt.expr("min(104, width / 2 - 4) * .69"),
+                                                outerRadius=alt.expr("min(104, width / 2 - 4)"),
+                                                cornerRadius=4, padAngle=.02)
                     .encode(theta=alt.Theta("n:Q", stack=True),
                             order=alt.Order("orden:Q"),
                             color=alt.Color("nivel:N", title=None,
@@ -309,7 +311,7 @@ if vista == "Resumen":
                                             legend=alt.Legend(orient="bottom", direction="horizontal")),
                             tooltip=[alt.Tooltip("nivel:N", title="Nivel"), alt.Tooltip("n:Q", title="Casos", format=",")]))
             centro = (alt.Chart(pd.DataFrame({"t": [f"{total:,}"]}))
-                      .mark_text(fontSize=24, fontWeight=700, color=TEXTO).encode(text="t:N"))
+                      .mark_text(fontSize=alt.expr("min(24, width / 8)"), fontWeight=700, color=TEXTO).encode(text="t:N"))
             st.altair_chart(oscuro(alt.layer(arco, centro).properties(height=300)),
                             theme=None, use_container_width=True)
 
@@ -320,7 +322,10 @@ if vista == "Resumen":
             top = q(f"""select d.proveedor_nombre as proveedor, d.ruc, count(*) as adjudicaciones,
                                sum(f.monto_adjudicado) as monto
                         from {M}.fct_adjudicaciones f join {M}.dim_proveedor d using (proveedor_id)
-                        where true {filtro} group by 1, 2 order by monto desc nulls last limit 10""")
+                        where true {filtro} group by f.proveedor_id, 1, 2 order by monto desc nulls last limit 10""")
+            # Hay consorcios distintos con el mismo nombre: se numeran para no sumarlos en una sola barra
+            rep = top.groupby("proveedor").cumcount()
+            top["proveedor"] = top.proveedor.where(rep == 0, top.proveedor + " (" + (rep + 1).astype(str) + ")")
             st.altair_chart(barras(top, "proveedor", ["proveedor", "ruc", "adjudicaciones"]),
                             theme=None, use_container_width=True)
     with c4:
@@ -359,7 +364,7 @@ elif vista == "Proveedores":
                             count(*) as adjudicaciones, count(distinct f.entidad_id) as entidades,
                             sum(f.monto_adjudicado) as monto
                      from {M}.fct_adjudicaciones f join {M}.dim_proveedor d using (proveedor_id)
-                     where true {filtro} group by 1, 2, 3 order by monto desc nulls last limit 50""")
+                     where true {filtro} group by f.proveedor_id, 1, 2, 3 order by monto desc nulls last limit 50""")
         st.dataframe(rank, use_container_width=True, hide_index=True, height=620, column_config={
             "proveedor": st.column_config.TextColumn("Proveedor", width="large"),
             "ruc": "RUC", "tipo": "Tipo", "adjudicaciones": "Adjudicaciones", "entidades": "Entidades",
