@@ -1,7 +1,7 @@
 # ¿Quién le vende al Estado?
 
 [![CI](https://github.com/keo-sudo/quien-le-vende-al-estado/actions/workflows/ci.yml/badge.svg)](https://github.com/keo-sudo/quien-le-vende-al-estado/actions/workflows/ci.yml)
-[![Dashboard](https://img.shields.io/badge/dashboard-en%20vivo-38BDF8)](https://quien-le-vende-al-estado.streamlit.app)
+[![Dashboard](https://img.shields.io/badge/dashboard-en%20vivo-38BDF8)](https://compras-publicas-peru.streamlit.app)
 
 Observatorio de las compras públicas del Perú: quién le vende al Estado, cuánto recibe y qué adjudicaciones conviene revisar. Usa los datos abiertos del SEACE desde enero de 2025.
 
