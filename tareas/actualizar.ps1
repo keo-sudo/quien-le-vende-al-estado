@@ -46,20 +46,21 @@ try {
     $exportado = $true
     Paso "Exportar" { & $python etl/exportar.py }
     Paso "Comprobar" { & $python etl/verificar.py }
+    Paso "Pagina web" { & $python etl/web.py }
 
-    git diff --quiet -- publicado
+    git diff --quiet -- publicado docs/datos
     if ($LASTEXITCODE -eq 0) {
         Write-Host "No hay datos nuevos"
     } else {
         $fecha = Get-Date -Format "yyyy-MM-dd"
-        Paso "Guardar cambios" { git commit -m "Actualiza los datos ($fecha)" -- publicado }
+        Paso "Guardar cambios" { git commit -m "Actualiza los datos ($fecha)" -- publicado docs/datos }
         Paso "Publicar en GitHub" { git push origin main }
     }
     Write-Host "LISTO: actualizacion terminada"
 } catch {
     Write-Host "ERROR: $($_.Exception.Message)"
     Set-Location $raiz
-    if ($exportado) { git checkout -- publicado }
+    if ($exportado) { git checkout -- publicado docs/datos }
     $salida = 1
 } finally {
     Stop-Transcript | Out-Null

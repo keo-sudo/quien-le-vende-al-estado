@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Quién le vende al Estado? · Compras públicas del Perú</title>
+<meta name="description" content="Quién le vende al Estado peruano, cuánto recibe y qué adjudicaciones conviene revisar. Datos abiertos del SEACE desde 2025.">
+<meta property="og:title" content="¿Quién le vende al Estado?">
+<meta property="og:description" content="Dashboard de compras públicas del Perú con datos abiertos del SEACE.">
+<meta property="og:image" content="https://keo-sudo.github.io/quien-le-vende-al-estado/img/resumen.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2338BDF8'/><text x='16' y='23' font-size='20' font-weight='700' text-anchor='middle' font-family='sans-serif' fill='%230D1016'>Q</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+:root { --fondo:#0A0C10; --panel:#0D1016; --tarjeta:#13161D; --borde:#222733; --rejilla:#1C212B; --texto:#E6EEF5;
+  --suave:#C9D6E2; --tenue:#8AA0B4; --cielo:#38BDF8; --ambar:#F5A524; --rosa:#F43F5E; --verde:#34D399; --turquesa:#2DD4BF; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.5 Geist,system-ui,sans-serif; color:var(--texto); background:var(--fondo); }
+button, input, select { font:inherit; color:inherit; }
+:focus-visible { outline:2px solid var(--cielo); outline-offset:2px; }
+.lateral { position:fixed; inset:0 auto 0 0; width:240px; padding:28px 16px; background:var(--panel); border-right:1px solid #1B1F28;
+  display:flex; flex-direction:column; }
+.marca { display:flex; gap:11px; align-items:center; margin-bottom:28px; }
+.logo { width:40px; height:40px; flex:none; border-radius:12px; display:grid; place-items:center; font-weight:700; color:#0D1016;
+  background:linear-gradient(135deg,#38BDF8,#2563EB); }
+.marca b { display:block; font-size:17px; line-height:1.15; color:#fff; }
+.marca small { color:var(--tenue); font-size:12.5px; line-height:1.35; display:block; margin-top:3px; }
+nav { display:grid; gap:5px; }
+nav a { padding:9px 13px; border-radius:10px; color:var(--suave); text-decoration:none; font-weight:500; }
+nav a:hover { background:#1A1E27; color:#fff; }
+nav a[aria-current] { background:#1A2230; color:#fff; box-shadow:inset 3px 0 0 var(--cielo); }
+.filtro { margin-top:20px; padding-top:16px; border-top:1px solid #1B1F28; }
+.filtro label { display:block; font-size:13px; color:var(--tenue); margin-bottom:6px; }
+select, input[type=search] { width:100%; padding:9px 12px; border-radius:10px; border:1px solid var(--borde); background:var(--tarjeta); }
+.nota { margin-top:auto; padding-top:14px; border-top:1px solid #1B1F28; color:var(--tenue); font-size:12.5px; }
+main { margin-left:240px; padding:44px 32px 20px; max-width:1400px; }
+.encabezado { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
+h1 { font-size:30px; line-height:1.2; margin:0; letter-spacing:-.02em; }
+.encabezado p { margin:5px 0 0; color:var(--tenue); max-width:70ch; }
+.chip { display:inline-flex; gap:8px; align-items:center; padding:6px 13px; border:1px solid var(--borde); border-radius:99px;
+  background:var(--tarjeta); color:var(--suave); font-size:13px; white-space:nowrap; }
+.chip i { width:8px; height:8px; border-radius:50%; background:var(--verde); }
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:14px; }
+.tarjeta { background:var(--tarjeta); border:1px solid var(--borde); border-radius:16px; padding:18px 20px; min-width:0; margin-bottom:14px; }
+.kpis .tarjeta { margin:0; container-type:inline-size; }
+.kpi-n { color:var(--tenue); font-size:14px; }
+.kpi-v { font-size:clamp(20px,13cqi,30px); font-weight:700; letter-spacing:-.02em; white-space:nowrap; margin-top:8px; }
+.kpi-p { color:var(--tenue); font-size:13px; } .kpi-p b { color:var(--cielo); font-weight:600; }
+.alerta .kpi-v, .alerta .kpi-p b { color:var(--rosa); }
+.dos { display:grid; gap:14px; } .dos > * { margin:0; } .dos { margin-bottom:14px; }
+.a21 { grid-template-columns:2fr 1fr; } .a11 { grid-template-columns:1fr 1fr; }
+h2 { font-size:16px; font-weight:600; margin:0; } .sub { color:var(--tenue); font-size:13px; margin:2px 0 14px; }
+svg text { fill:var(--tenue); font-size:11.5px; font-family:inherit; }
+.linea { position:relative; } .linea svg, .dona svg { display:block; width:100%; height:auto; }
+.globo { position:absolute; pointer-events:none; background:#0A0C10; border:1px solid var(--borde); border-radius:8px; padding:6px 10px;
+  font-size:12.5px; white-space:nowrap; transform:translate(-50%,-115%); }
+.dona { max-width:230px; margin:0 auto; }
+.leyenda { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--suave); margin-top:14px; }
+.leyenda i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+.barra { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; font-size:13.5px; padding:6px 0; }
+.barra span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--suave); }
+.barra span:nth-child(2) { font-variant-numeric:tabular-nums; }
+.barra div { grid-column:1/-1; height:7px; border-radius:4px; background:var(--rejilla); } .barra div i { display:block; height:100%; border-radius:4px; }
+.regiones { columns:2; column-gap:36px; } .regiones .barra { break-inside:avoid; }
+.fila { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:11px 0; border-top:1px solid var(--rejilla); align-items:center; }
+.fila:first-of-type { border:0; } .fila p { margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fila p + p { color:var(--tenue); font-size:13px; } .fila > div:last-child { text-align:right; font-size:13.5px; }
+.puntos { display:inline-block; padding:1px 8px; border-radius:6px; font-size:12px; font-weight:600; }
+.alto { color:var(--rosa); background:rgba(244,63,94,.12); } .medio { color:var(--ambar); background:rgba(245,165,36,.12); }
+.tabla { overflow:auto; max-height:640px; } table { width:100%; border-collapse:collapse; font-size:13.5px; }
+th { position:sticky; top:0; background:var(--tarjeta); text-align:left; color:var(--tenue); font-weight:500; white-space:nowrap; }
+th, td { padding:9px 12px; border-bottom:1px solid var(--rejilla); vertical-align:top; } td { min-width:70px; }
+.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .ancho { min-width:230px; }
+.controles { display:flex; gap:10px 18px; flex-wrap:wrap; align-items:center; margin-bottom:14px; font-size:14px; color:var(--suave); }
+.controles select { width:auto; } .controles input { accent-color:var(--cielo); }
+.boton { padding:8px 16px; border-radius:10px; border:1px solid var(--borde); background:#1A2230; cursor:pointer; margin-top:14px; }
+.lista { display:grid; gap:4px; margin-top:12px; } .lista button { text-align:left; padding:9px 12px; border-radius:9px; border:1px solid var(--borde);
+  background:none; cursor:pointer; } .lista button:hover, .lista [aria-pressed=true] { background:#1A2230; } .lista small { color:var(--tenue); }
+details { color:var(--suave); font-size:14px; } summary { cursor:pointer; } .vacio { color:var(--tenue); padding:12px 0; margin:0; }
+footer { margin-top:34px; padding:20px 0; border-top:1px solid var(--rejilla); display:grid; grid-template-columns:1fr 1.4fr 1.2fr; gap:28px;
+  color:var(--tenue); font-size:13px; } footer b { color:#fff; font-size:16px; } footer a { color:var(--cielo); } footer p { margin:4px 0; }
+@media (max-width:1100px) { .kpis { grid-template-columns:1fr 1fr; } .a21, .a11 { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:768px) {
+  .lateral { position:static; width:auto; padding:18px 16px 14px; border:0; border-bottom:1px solid #1B1F28; } .marca { margin-bottom:14px; }
+  nav { display:flex; overflow-x:auto; } nav a { white-space:nowrap; padding:8px 12px; } nav a[aria-current] { box-shadow:inset 0 -2px 0 var(--cielo); }
+  .filtro { margin-top:12px; padding-top:12px; display:flex; gap:12px; align-items:center; } .filtro label { margin:0; white-space:nowrap; }
+  .nota { display:none; } main { margin:0; padding:22px 16px; } h1 { font-size:25px; } .kpis, footer { grid-template-columns:minmax(0,1fr); } .regiones { columns:1; }
+}
+</style>
+</head>
+<body>
+<aside class="lateral">
+  <div class="marca"><div class="logo">Q</div><div><b>¿Quién le vende al Estado?</b><small>Observatorio de compras públicas</small></div></div>
+  <nav aria-label="Secciones"><a href="#resumen">Resumen</a><a href="#proveedores">Proveedores</a><a href="#alertas">Alertas</a><a href="#buscar">Buscar proveedor</a></nav>
+  <div class="filtro"><label for="anio">Año de adjudicación</label><select id="anio"><option value="todos">Todos los años</option></select></div>
+  <div class="nota">Las alertas son señales para revisar, no acusaciones.</div>
+</aside>
+<main>
+  <div id="vista"><p class="vacio">Cargando datos...</p></div>
+  <footer>
+    <div><p>Autor</p><b>Renzo Zavala Trejo</b><p><a href="https://github.com/keo-sudo">GitHub</a></p></div>
+    <div><p>Cómo está construido</p><p>ETL en Python, PostgreSQL, dbt, reglas de alerta, Isolation Forest y FastAPI.
+      <a href="https://github.com/keo-sudo/quien-le-vende-al-estado">Ver el código</a></p><p><a href="https://t.me/compras_publicas_peru_bot">Pregúntale al bot de Telegram</a></p></div>
+    <div><p>Fuente y licencia</p><p>Portal de Contrataciones Abiertas del OECE (SEACE, estándar OCDS), licencia CC BY 4.0. Montos adjudicados, no pagados.</p></div>
+  </footer>
+</main>
+<script>
+const $ = s => document.querySelector(s), vista = $('#vista'), selAnio = $('#anio');
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (n, d = 0) => Number(n || 0).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
+const mill = n => 'S/ ' + num(n / 1e6, 1) + ' M', fechaCorta = f => f ? f.split('-').reverse().join('/') : 'Sin fecha';
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], mes = m => MESES[m.slice(5) - 1] + ' ' + m.slice(2, 4);
+const REGLAS = ['Único postor', 'Proveedor nuevo con monto alto', 'Posible fraccionamiento', 'Monto casi igual al estimado'];
+const COLOR = {alto:'var(--rosa)', medio:'var(--ambar)', bajo:'var(--cielo)'};
+const pedidos = {};
+const cargar = n => pedidos[n] ??= fetch(`datos/${n}.json`).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { delete pedidos[n]; throw e; });
+let R, turno = 0;
+
+const encabezado = (t, s) => `<div class="encabezado"><div><h1>${t}</h1><p>${s}</p></div><span class="chip"><i></i>Datos actualizados al ${esc(R.fecha)}</span></div>`;
+const kpi = (n, v, p = '', c = '') => `<div class="tarjeta ${c}"><div class="kpi-n">${n}</div><div class="kpi-v">${v}</div><div class="kpi-p">${p}</div></div>`;
+const barras = (filas, color) => { const max = Math.max(...filas.map(f => f[1]), 1);
+  return filas.map(([n, v]) => `<div class="barra"><span title="${esc(n)}">${esc(n)}</span><span>S/ ${num(v, 1)} M</span><div><i style="width:${Math.max(v / max * 100, .4)}%;background:${color}"></i></div></div>`).join(''); };
+
+function area(datos) {
+  const W = 760, H = 300, I = 48, B = 26, max = Math.max(...datos.map(d => d[1]), 1);
+  const paso = [1, 2, 2.5, 5, 10].map(k => k * 10 ** Math.floor(Math.log10(max / 4))).find(p => max / p <= 5), tope = Math.ceil(max / paso) * paso;
+  const x = i => I + (datos.length < 2 ? .5 : i / (datos.length - 1)) * (W - I - 14), y = v => 10 + (1 - v / tope) * (H - B - 10);
+  const linea = datos.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d[1]).toFixed(1)}`).join(''), salto = Math.ceil(datos.length / 8);
+  let guias = ''; for (let v = 0; v <= tope; v += paso) guias += `<path d="M${I},${y(v)}H${W - 10}" stroke="var(--rejilla)"/><text x="${I - 8}" y="${y(v) + 4}" text-anchor="end">${num(v)}</text>`;
+  return `<div class="linea"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monto adjudicado por mes, en millones de soles"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#38BDF8" stop-opacity=".4"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></linearGradient></defs>
+    ${guias}<path d="${linea}L${x(datos.length - 1)},${y(0)}L${x(0)},${y(0)}Z" fill="url(#g)"/><path d="${linea}" fill="none" stroke="var(--cielo)" stroke-width="2.2" stroke-linejoin="round"/>
+    ${datos.map((d, i) => i % salto ? '' : `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${mes(d[0])}</text>`).join('')}
+    <circle r="4.5" fill="var(--cielo)" stroke="#0A0C10" stroke-width="2" visibility="hidden"/></svg><div class="globo" hidden></div></div>`;
+}
+function activarArea(datos) {
+  const caja = $('.linea'), svg = caja.querySelector('svg'), punto = svg.querySelector('circle'), globo = caja.querySelector('.globo');
+  const W = 760, I = 48, vertices = svg.querySelector('path[stroke-width="2.2"]').getAttribute('d').slice(1).split('L').map(p => p.split(',').map(Number));
+  caja.onpointermove = e => { const c = svg.getBoundingClientRect(), px = (e.clientX - c.left) / c.width * W;
+    const i = vertices.reduce((m, v, k) => Math.abs(v[0] - px) < Math.abs(vertices[m][0] - px) ? k : m, 0), [x, y] = vertices[i], k = c.width / W;
+    punto.setAttribute('cx', x); punto.setAttribute('cy', y); punto.setAttribute('visibility', 'visible'); globo.hidden = false;
+    globo.textContent = `${mes(datos[i][0])}: S/ ${num(datos[i][1], 1)} M`; globo.style.top = y * k + 'px'; globo.style.left = Math.min(Math.max(x * k, 75), c.width - 75) + 'px'; };
+  caja.onpointerleave = () => { punto.setAttribute('visibility', 'hidden'); globo.hidden = true; };
+}
+function dona(niveles, total) {
+  const r = 84, C = 2 * Math.PI * r; let a = 0;
+  const arcos = ['alto', 'medio', 'bajo'].map(n => { const f = (niveles[n] || 0) / (total || 1), s = `<circle cx="110" cy="110" r="${r}" fill="none" stroke="${COLOR[n]}" stroke-width="30" stroke-dasharray="${Math.max(f * C - 3, 0)} ${C}" stroke-dashoffset="${-a * C}" transform="rotate(-90 110 110)"/>`; a += f; return s; }).join('');
+  return `<div class="dona"><svg viewBox="0 0 220 220" role="img" aria-label="Adjudicaciones por nivel de riesgo">${arcos}<text x="110" y="118" text-anchor="middle" style="font-size:25px;font-weight:700;fill:var(--texto)">${num(total)}</text></svg></div>
+    <div class="leyenda">${['alto', 'medio', 'bajo'].map(n => `<span><i style="background:${COLOR[n]}"></i>${n[0].toUpperCase() + n.slice(1)}: ${num(niveles[n])}</span>`).join('')}</div>`;
+}
+const enAnio = (f, anio) => anio === 'todos' || (f || '').startsWith(anio);
+
+async function resumen(anio, vigente) {
+  const p = R.periodos[anio], nombres = {};
+  const top = p.ranking.slice(0, 10).map(f => { nombres[f[0]] = (nombres[f[0]] || 0) + 1; return [nombres[f[0]] > 1 ? `${f[0]} (${nombres[f[0]]})` : f[0], f[5] / 1e6]; });
+  vista.innerHTML = encabezado('Resumen general', 'Quién le vende al Estado peruano, cuánto recibe y qué adjudicaciones conviene revisar.') + `<div class="kpis">
+    ${kpi('Monto adjudicado', `S/ ${num(p.monto / 1e6)} M`, `en <b>${num(p.ent)}</b> entidades públicas`)}${kpi('Adjudicaciones', num(p.n), `<b>${num(p.unico * 100)}%</b> con un solo postor`)}
+    ${kpi('Proveedores', num(p.prov), 'empresas, consorcios y extranjeros')}${kpi('Riesgo alto', num(p.alto), `<b>${num(p.alto / p.n * 100, 1)}%</b> de las adjudicaciones`, 'alerta')}</div>
+    <div class="dos a21"><div class="tarjeta"><h2>Monto adjudicado por mes</h2><p class="sub">Millones de soles</p>${area(p.meses)}</div>
+    <div class="tarjeta"><h2>Adjudicaciones por nivel de riesgo</h2><p class="sub">Reglas + machine learning</p>${dona(p.niveles, p.n)}</div></div>
+    <div class="dos a11"><div class="tarjeta"><h2>Proveedores que más recibieron</h2><p class="sub">Top 10 por monto adjudicado</p>${barras(top, 'var(--cielo)')}</div>
+    <div class="tarjeta"><h2>Alertas recientes de riesgo alto</h2><p class="sub">Las 8 adjudicaciones más recientes</p><div id="recientes"><p class="vacio">Cargando...</p></div></div></div>
+    <div class="tarjeta"><h2>Monto adjudicado por departamento</h2><p class="sub">Según la ubicación de la entidad compradora</p><div class="regiones">${barras(p.regiones, 'var(--turquesa)')}</div></div>`;
+  activarArea(p.meses);
+  const alertas = await cargar('alertas'); if (vigente()) $('#recientes').innerHTML = alertas.filter(a => a[0] === 'alto' && a[5] && enAnio(a[5], anio))
+    .sort((a, b) => b[5].localeCompare(a[5]) || b[1] - a[1]).slice(0, 8).map(a => `<div class="fila"><div style="min-width:0"><p>${esc(a[2])}</p><p>${esc(a[3])} · ${fechaCorta(a[5])}</p></div>
+      <div>${mill(a[4])}<br><span class="puntos alto">${num(a[1])} pts</span></div></div>`).join('') || '<p class="vacio">No hay alertas de riesgo alto en este periodo.</p>';
+}
+function proveedores(anio) {
+  vista.innerHTML = encabezado('Proveedores', 'Las 50 empresas, consorcios y proveedores extranjeros que más recibieron.') + `<div class="tarjeta tabla" tabindex="0"><table><thead><tr><th>#</th><th>Proveedor</th><th>RUC</th><th>Tipo</th><th class="num">Adjudicaciones</th><th class="num">Entidades</th><th class="num">Monto (S/)</th></tr></thead>
+    <tbody>${R.periodos[anio].ranking.map((f, i) => `<tr><td>${i + 1}</td><td class="ancho">${esc(f[0])}</td><td>${esc(f[1] || '-')}</td><td>${esc(f[2])}</td><td class="num">${num(f[3])}</td><td class="num">${num(f[4])}</td><td class="num">${num(f[5])}</td></tr>`).join('')}</tbody></table></div>`;
+}
+async function alertas(anio, vigente) {
+  const datos = await cargar('alertas'); if (!vigente()) return;
+  let limite = 100;
+  vista.innerHTML = encabezado('Alertas', 'Adjudicaciones con señales de riesgo, ordenadas de mayor a menor puntaje.') + `<div class="tarjeta"><div class="controles"><label>Nivel <select id="nivel"><option value="alto">Alto</option><option value="medio">Medio</option></select></label>
+    ${REGLAS.map((r, i) => `<label><input type="checkbox" data-r="${i}"> ${r}</label>`).join('')}</div><p class="sub" id="cuenta" aria-live="polite"></p><div class="tabla" tabindex="0"><table><thead><tr><th>Riesgo</th><th>Proveedor</th><th>Entidad</th><th class="num">Monto (S/)</th><th>Fecha</th><th>Reglas que cumple</th></tr></thead><tbody id="filas"></tbody></table></div><button class="boton" id="mas">Ver más</button></div>
+    <div class="tarjeta"><details><summary>Cómo se calcula el riesgo</summary><p><b>Reglas (60%):</b> único postor (30), proveedor nuevo con monto alto (30), posible fraccionamiento (25) y monto casi igual al estimado (15).</p><p><b>Machine learning (40%):</b> un Isolation Forest mide qué tan inusual es cada adjudicación frente al resto.</p><p><b>Alto</b> desde 60 puntos, <b>medio</b> desde 35. Son señales para revisar, no acusaciones.</p></details></div>`;
+  const pintar = () => { const nivel = $('#nivel').value, reglas = [...vista.querySelectorAll('[data-r]:checked')].map(c => 6 + +c.dataset.r);
+    const f = datos.filter(a => a[0] === nivel && enAnio(a[5], anio) && reglas.every(r => a[r]));
+    $('#cuenta').textContent = `${num(f.length)} resultados` + (nivel === 'medio' ? ' entre las 1,500 de mayor puntaje' : ''); $('#mas').hidden = f.length <= limite;
+    $('#filas').innerHTML = f.slice(0, limite).map(a => `<tr><td><span class="puntos ${a[0]}">${num(a[1])}</span></td><td class="ancho">${esc(a[2])}</td><td class="ancho">${esc(a[3])}</td><td class="num">${num(a[4])}</td><td>${fechaCorta(a[5])}</td><td class="ancho">${REGLAS.filter((_, i) => a[6 + i]).join(', ') || '-'}</td></tr>`).join(''); };
+  vista.querySelectorAll('.controles select, .controles input').forEach(c => c.onchange = () => { limite = 100; pintar(); });
+  $('#mas').onclick = () => { limite += 200; pintar(); }; pintar();
+}
+const plano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+async function buscar(anio, vigente) {
+  const antes = $('#texto')?.value || '';
+  vista.innerHTML = encabezado('Buscar proveedor', 'Revisa a qué entidades le vende una empresa y cuánto recibió.') + `<div class="tarjeta"><label for="texto" class="sub">Nombre o RUC</label><input type="search" id="texto" placeholder="Escribe al menos 3 caracteres" autocomplete="off"><div id="lista" class="lista" aria-live="polite"></div></div><div id="ficha"></div>`;
+  const caja = $('#texto'); caja.value = antes; $('#lista').innerHTML = '<p class="vacio">Cargando la lista de proveedores...</p>';
+  const d = await cargar('proveedores'); if (!vigente()) return;
+  d.buscable ??= d.proveedores.map(p => plano(p[0])); d.por ??= d.compras.reduce((m, c) => (m[c[0]] ??= []).push(c) && m, {});
+  const ficha = i => { const filas = {}; let alto = 0;
+    for (const [, e, a, n, m, r] of d.por[i]) if (anio === 'todos' || a == anio) { (filas[e] ??= [0, 0])[0] += n; filas[e][1] += m; alto += r; }
+    const l = Object.entries(filas).sort((a, b) => b[1][1] - a[1][1]), suma = k => l.reduce((s, f) => s + f[1][k], 0);
+    $('#ficha').innerHTML = `<h2 style="margin:20px 0 12px">${esc(d.proveedores[i][0])}</h2><div class="kpis">${kpi('Total adjudicado', mill(suma(1)))}${kpi('Entidades', num(l.length))}${kpi('Adjudicaciones', num(suma(0)))}${kpi('Riesgo alto', num(alto), '', 'alerta')}</div>` + (l.length ? `<div class="tarjeta tabla" tabindex="0"><table><thead><tr><th>Entidad</th><th>Departamento</th><th class="num">Adjudicaciones</th><th class="num">Monto (S/)</th></tr></thead><tbody>${l.map(([e, f]) => `<tr><td class="ancho">${esc(d.entidades[e][0])}</td><td>${esc(d.entidades[e][1])}</td><td class="num">${num(f[0])}</td><td class="num">${num(f[1])}</td></tr>`).join('')}</tbody></table></div>` : '<p class="vacio">Sin adjudicaciones en este año.</p>'); };
+  const listar = () => { const t = plano(caja.value.trim()); $('#ficha').innerHTML = ''; if (t.length < 3) { $('#lista').innerHTML = ''; return; }
+    const total = i => d.por[i].reduce((s, c) => s + c[3], 0), h = [];
+    d.buscable.forEach((n, i) => { if (n.includes(t) || d.proveedores[i][1] === t) h.push([i, total(i)]); });
+    h.sort((a, b) => b[1] - a[1]); $('#lista').innerHTML = h.slice(0, 20).map(([i, n]) => `<button data-i="${i}">${esc(d.proveedores[i][0])} <small>${d.proveedores[i][1] ? 'RUC ' + esc(d.proveedores[i][1]) + ' · ' : ''}${num(n)} adjudicaciones</small></button>`).join('') + (h.length > 20 ? `<p class="vacio">Hay ${num(h.length)} resultados. Escribe más letras para afinar.</p>` : '') || '<p class="vacio">No hay proveedores con ese nombre o RUC.</p>'; };
+  $('#lista').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#lista').querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); ficha(+b.dataset.i); $('#ficha').scrollIntoView({block:'nearest'}); };
+  let espera; caja.oninput = () => { clearTimeout(espera); espera = setTimeout(listar, 150); }; listar();
+}
+const VISTAS = {resumen, proveedores, alertas, buscar};
+async function mostrar() {
+  const n = VISTAS[location.hash.slice(1)] ? location.hash.slice(1) : 'resumen', yo = ++turno;
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + n ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  try { await VISTAS[n](selAnio.value, () => yo === turno); } catch (e) { console.error(e); if (yo === turno) vista.innerHTML = '<p class="vacio">No se pudieron cargar los datos. Recarga la página.</p>'; }
+}
+cargar('resumen').then(d => { R = d; selAnio.append(...d.anios.map(a => new Option(a, a))); selAnio.onchange = mostrar; window.onhashchange = () => { scrollTo(0, 0); mostrar(); }; mostrar(); })
+  .catch(() => vista.innerHTML = '<p class="vacio">No se pudieron cargar los datos. Recarga la página.</p>');
+</script>
+</body>
+</html>

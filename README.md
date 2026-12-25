@@ -1,11 +1,11 @@
 # ¿Quién le vende al Estado?
 
 [![CI](https://github.com/keo-sudo/quien-le-vende-al-estado/actions/workflows/ci.yml/badge.svg)](https://github.com/keo-sudo/quien-le-vende-al-estado/actions/workflows/ci.yml)
-[![Dashboard](https://img.shields.io/badge/dashboard-en%20vivo-38BDF8)](https://compras-publicas-peru.streamlit.app)
+[![Dashboard](https://img.shields.io/badge/dashboard-en%20vivo-38BDF8)](https://keo-sudo.github.io/quien-le-vende-al-estado/)
 
 Observatorio de las compras públicas del Perú: quién le vende al Estado, cuánto recibe y qué adjudicaciones conviene revisar. Usa los datos abiertos del SEACE desde enero de 2025.
 
-**[Ver el dashboard en vivo](https://compras-publicas-peru.streamlit.app)**
+**[Ver el dashboard en vivo](https://keo-sudo.github.io/quien-le-vende-al-estado/)**
 
 ![Resumen del dashboard](docs/img/resumen.png)
 
@@ -42,18 +42,19 @@ flowchart LR
     D --> E[Reglas +<br/>Isolation Forest]
     E --> F[API FastAPI]
     E --> G[Dashboard Streamlit]
-    E --> H[Parquet] --> I[Dashboard publicado]
+    E --> H[Parquet y JSON] --> I[Página web<br/>GitHub Pages]
 ```
 
 | Carpeta | Qué contiene |
 |---|---|
-| `etl/` | Descarga mensual, carga a PostgreSQL y exportación a Parquet |
+| `etl/` | Descarga mensual, carga a PostgreSQL y exportación a Parquet y a la página web |
 | `dbt/` | Modelos staging y marts, con 12 pruebas de calidad de datos |
 | `ml/` | Isolation Forest que puntúa qué tan inusual es cada adjudicación |
 | `api/` | API en FastAPI |
-| `dashboard/` | Dashboard en Streamlit |
+| `dashboard/` | Dashboard en Streamlit para uso local |
 | `tests/` | 10 pruebas con pytest |
-| `publicado/` | Tablas finales en Parquet que usa la versión web |
+| `docs/` | Página web pública, en HTML y JavaScript sin librerías |
+| `publicado/` | Tablas finales en Parquet, que también usa el [bot de Telegram](https://github.com/keo-sudo/agente-compras-publicas) |
 | `tareas/` | Actualización mensual con el Programador de tareas de Windows |
 
 GitHub Actions ejecuta el lint, las pruebas y los modelos de dbt en cada push. La actualización mensual corre en una laptop porque el portal no permite descargas desde los servidores de GitHub.
