@@ -8,7 +8,7 @@
 <meta property="og:title" content="¿Quién le vende al Estado?">
 <meta property="og:description" content="Dashboard de compras públicas del Perú con datos abiertos del SEACE.">
 <meta property="og:image" content="https://keo-sudo.github.io/quien-le-vende-al-estado/img/resumen.png">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2338BDF8'/><text x='16' y='23' font-size='20' font-weight='700' text-anchor='middle' font-family='sans-serif' fill='%230D1016'>Q</text></svg>">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
 <style>
@@ -21,8 +21,7 @@ button, input, select { font:inherit; color:inherit; }
 .lateral { position:fixed; inset:0 auto 0 0; width:240px; padding:28px 16px; background:var(--panel); border-right:1px solid #1B1F28;
   display:flex; flex-direction:column; }
 .marca { display:flex; gap:11px; align-items:center; margin-bottom:28px; }
-.logo { width:40px; height:40px; flex:none; border-radius:12px; display:grid; place-items:center; font-weight:700; color:#0D1016;
-  background:linear-gradient(135deg,#38BDF8,#2563EB); }
+.logo { width:40px; height:40px; flex:none; }
 .marca b { display:block; font-size:17px; line-height:1.15; color:#fff; }
 .marca small { color:var(--tenue); font-size:12.5px; line-height:1.35; display:block; margin-top:3px; }
 nav { display:grid; gap:5px; }
@@ -116,7 +115,7 @@ footer { margin-top:35px; padding:22px 0 90px; border-top:1px solid var(--rejill
 </head>
 <body>
 <aside class="lateral">
-  <div class="marca"><div class="logo">Q</div><div><b>¿Quién le vende al Estado?</b><small>Observatorio de compras públicas</small></div></div>
+  <div class="marca"><img class="logo" src="img/logo.svg" alt="" width="40" height="40"><div><b>¿Quién le vende al Estado?</b><small>Observatorio de compras públicas</small></div></div>
   <nav aria-label="Secciones"><a href="#resumen">Resumen</a><a href="#proveedores">Proveedores</a><a href="#alertas">Alertas</a><a href="#buscar">Buscar proveedor</a></nav>
   <div class="filtro"><label for="anio">Año de adjudicación</label><select id="anio"><option value="todos">Todos los años</option></select></div>
   <div class="nota">Las alertas son señales para revisar, no acusaciones.</div>
