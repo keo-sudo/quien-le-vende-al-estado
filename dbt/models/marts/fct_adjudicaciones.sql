@@ -23,7 +23,7 @@ select
     p.fecha_convocatoria::date      as fecha_convocatoria,
     a.fecha_adjudicacion::date      as fecha_adjudicacion,
     c.fecha_firma
-from {{ ref('stg_adjudicaciones') }} a
+from {{ ref('adjudicaciones_vigentes') }} a
 join {{ ref('stg_procesos') }} p using (ocid)
 left join {{ ref('tipo_cambio') }} ta on ta.moneda = a.moneda
 left join {{ ref('tipo_cambio') }} tp on tp.moneda = p.moneda

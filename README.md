@@ -17,20 +17,20 @@ El Estado publica sus contrataciones como datos abiertos, pero en archivos JSON 
 
 ## Hallazgos
 
-Cifras de adjudicaciones entre el 02/01/2025 y el 21/12/2026.
+Cifras de adjudicaciones entre el 02/01/2025 y el 23/12/2026.
 
 | Indicador | Valor |
 |---|---|
-| Monto adjudicado | S/ 150,033 millones |
-| Adjudicaciones | 123,832 |
-| Proveedores | 60,675 |
+| Monto adjudicado | S/ 143,934 millones |
+| Adjudicaciones | 120,242 |
+| Proveedores | 59,096 |
 | Entidades compradoras | 2,913 |
 
-1. **Las obras son pocas, pero se llevan más de la mitad del dinero.** Son el 13% de las adjudicaciones y el 54% del monto.
-2. **El gasto está concentrado.** Entre los proveedores con RUC propio, el 1% que más recibe (unos 300) suma el 45% del monto de ese grupo.
-3. **La mayor parte va a consorcios.** Los consorcios y otros proveedores sin RUC propio en los datos reúnen el 62% del monto.
-4. **El postor único depende del tipo de proceso.** Aparece en el 13% de las adjudicaciones: 81% en Contratación Directa, donde es lo esperable, y solo 0.4% en Licitación Pública.
-5. **El 3.2% de las adjudicaciones queda en riesgo alto y suma el 32% del monto.** Una de las reglas busca montos altos, así que parte de esa diferencia viene del propio método.
+1. **Las obras son pocas, pero se llevan más de la mitad del dinero.** Son el 12% de las adjudicaciones y el 53% del monto.
+2. **El gasto está concentrado.** Entre los proveedores con RUC propio, el 1% que más recibe (unos 300) suma el 46% del monto de ese grupo.
+3. **La mayor parte va a consorcios.** Los consorcios y otros proveedores sin RUC propio en los datos reúnen el 61% del monto.
+4. **El postor único depende del tipo de proceso.** Aparece en el 14% de las adjudicaciones: 81% en Contratación Directa, donde es lo esperable, y solo 0.5% en Licitación Pública.
+5. **El 3.3% de las adjudicaciones queda en riesgo alto y suma el 32% del monto.** Una de las reglas busca montos altos, así que parte de esa diferencia viene del propio método.
 
 ## Arquitectura
 
@@ -54,8 +54,15 @@ flowchart LR
 | `dashboard/` | Dashboard en Streamlit |
 | `tests/` | 10 pruebas con pytest |
 | `publicado/` | Tablas finales en Parquet que usa la versión web |
+| `tareas/` | Actualización mensual con el Programador de tareas de Windows |
 
-GitHub Actions ejecuta el lint, las pruebas y los modelos de dbt en cada push.
+GitHub Actions ejecuta el lint, las pruebas y los modelos de dbt en cada push. La actualización mensual corre en una laptop porque el portal no permite descargas desde los servidores de GitHub.
+
+## Compras convocadas más de una vez
+
+Cuando un proceso queda sin efecto, la entidad suele convocarlo de nuevo, y los datos conservan las dos adjudicaciones. Por ejemplo, la obra del Mercado Modelo de Calca aparecía tres veces: S/ 205 millones en lugar de S/ 68 millones.
+
+El modelo [`adjudicaciones_vigentes`](dbt/models/staging/adjudicaciones_vigentes.sql) descarta una adjudicación solo si no tiene contrato y existe un proceso posterior, ya adjudicado, de la misma entidad, con la misma categoría y descripción, y un monto estimado parecido. Quitó unas 4,200 adjudicaciones por S/ 8,000 millones, el 5% del total.
 
 ## Cómo se calcula el riesgo
 
@@ -122,8 +129,9 @@ docker compose up -d --build
 
 ## Limitaciones
 
+- **Compras repetidas:** la regla anterior no detecta las que se convocaron otra vez con una descripción distinta, así que puede quedar alguna contada de más.
 - **Monedas:** el 2% de las adjudicaciones está en dólares, euros u otra moneda. Se convierten a soles con un solo tipo de cambio, el de la SBS al 22/12/2026 (el real brasileño se calculó aparte), y no con el de cada fecha. Los valores están en `dbt/seeds/tipo_cambio.csv`.
-- **Consorcios:** cada consorcio tiene su propio código y los datos usados no lo vinculan con las empresas que lo integran. Por eso casi siempre parece un proveedor nuevo, y el 74% de los casos de riesgo alto son consorcios u otros sin RUC propio.
+- **Consorcios:** cada consorcio tiene su propio código y los datos usados no lo vinculan con las empresas que lo integran. Por eso casi siempre parece un proveedor nuevo, y el 73% de los casos de riesgo alto son consorcios u otros sin RUC propio.
 - **Proveedor nuevo:** significa nuevo desde enero de 2025. Pudo venderle al Estado antes.
 - **Sin casos confirmados:** no hay una lista de irregularidades comprobadas para medir la precisión del puntaje. Sirve para priorizar qué revisar.
 - **Montos adjudicados:** no equivalen a lo que finalmente se pagó.

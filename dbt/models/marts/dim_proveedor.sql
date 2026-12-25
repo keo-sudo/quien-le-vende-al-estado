@@ -5,5 +5,5 @@ select
     max(tipo_proveedor)                                              as tipo_proveedor,
     min(fecha_adjudicacion)::date                                    as primera_adjudicacion,
     count(distinct ocid)                                             as num_procesos_ganados
-from {{ ref('stg_adjudicaciones') }}
+from {{ ref('adjudicaciones_vigentes') }}
 group by proveedor_id
